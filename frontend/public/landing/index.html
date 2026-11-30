@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="forest" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Windward: UK wind forecast accuracy audit for energy suppliers</title>
+<meta name="description" content="Leak-free forecast replay at the day-ahead auction cutoff. Benchmark national wind predictions against official Elexon settlement outturns.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Windward: UK wind forecast accuracy audit for energy suppliers">
+<meta property="og:description" content="Decision-support platform for UK electricity market participants. Calculate MAE, RMSE, and bias without lookahead leakage.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta name="theme-color" content="#0f1f10">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0f1f10; --p-surface: #162a17; --p-ink: #ffffff; --p-muted: #9aa39a;
+  --p-accent: #c6f19d; --p-accent-ink: #0f1f10; --p-action: #c6f19d; --p-action-ink: #0f1f10;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0f1f10; --p-inv-muted: #606c60;
+  --p-inv-accent: #0f1f10; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f1f10; --p-inv-action-ink: #ffffff;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/search/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
+<style>
+  .ui { --u-muted: #9aa39a; --u-soft: var(--u-muted); --u-bg: #162a17; --u-border: rgba(198, 241, 157, 0.2); --u-ink: #ffffff; }
+
+  #hero .hero-visual {
+    background:
+      radial-gradient(75% 65% at 20% 15%, color-mix(in oklab, var(--p-surface) 86%, black), transparent 70%),
+      radial-gradient(65% 55% at 85% 95%, color-mix(in oklab, var(--p-bg) 80%, var(--p-accent)), transparent 70%),
+      var(--p-bg);
+  }
+  #hero .hero-visual .stage { --fade-h: 32px; }
+  #hero .hero-visual .ui-win__cols,
+  #hero .hero-visual .ui-win__row { grid-template-columns: 24px 108px minmax(0, 1fr) 104px; padding-right: 48px; }
+  @media (max-width: 1023px) {
+    #hero .hero-visual > .stage > .at-over { display: none; }
+    #hero .hero-visual .at-corner { left: 20px; right: 20px; width: auto; }
+  }
+  @media (max-width: 639px) {
+    #hero .hero-visual { min-height: 220px; }
+    #hero .hero-visual .at-corner { left: 12px; right: 12px; top: 12px; width: auto; }
+    #hero .hero-visual .ui-win__cols,
+    #hero .hero-visual .ui-win__row { grid-template-columns: 20px 88px minmax(0, 1fr) 76px; padding-right: 12px; gap: 6px; }
+  }
+
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid rgba(198, 241, 157, 0.15); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane > .ui-doc { width: 100%; min-height: 100%; padding: 24px 232px 0 24px; }
+  .app > .app__pane > .ui-doc > .ui-doc__note { right: 20px; top: 24px; }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid rgba(198, 241, 157, 0.15); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); margin-top: var(--s-5); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+    .app > .app__pane > .ui-doc { padding: 16px; }
+  }
+
+  #statement .statement-box { display: grid; gap: var(--s-6); justify-items: stretch; align-content: start; }
+  #statement .statement-pillars { width: 100%; margin-top: var(--s-5); row-gap: var(--s-5); }
+  #statement .statement-pillars > div { display: grid; gap: var(--s-2); align-content: start; padding-top: var(--s-5); border-top: 1px solid rgba(198, 241, 157, 0.2); }
+  #statement .statement-pillars h3 { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.3; letter-spacing: -0.01em; color: var(--p-ink); }
+  #statement .statement-pillars p { font-size: var(--t-body); color: var(--p-muted); }
+
+  #features.ground-surface { padding-bottom: var(--padt); }
+  #features .card { --c-text: var(--p-ink); background: var(--p-surface); border: 1px solid rgba(198, 241, 157, 0.15); }
+  #features .panel { --p-h: 300px; }
+  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 220px; } }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #features .card { grid-column: 1 / -1; }
+    #features .panel { --p-h: 180px; }
+  }
+  @media (max-width: 639px) {
+    #features .card.card--open > .panel { margin-top: var(--s-3); }
+    #features .panel { --p-h: 120px; }
+  }
+
+  .wind-facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; }
+  .wind-facts li { padding-top: var(--s-3); border-top: 1px solid rgba(198, 241, 157, 0.2); font-size: var(--t-body); color: var(--p-muted); }
+  .wind-facts li strong { font-weight: 500; color: var(--p-ink); }
+
+  #faq.bg-band { --g-screen: 100svh; display: block; padding-top: var(--padt); padding-bottom: calc(var(--padb) + var(--bar)) !important; }
+  .close__word { line-height: 1; overflow: visible; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-centre, footer footer-dark, close close-word, rhythm surface-pairs, buttons arrow, mark wordmark, effect gradient-mesh, grounds hero bg-halo, faq bg-band, lit ground forest
+     moments: liquid-type (#statement) -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top">Windward</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#replay">Replay engine</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Metrics</a></div>
+      <div class="nav__item"><a class="nav__link" href="#governance">Methodology</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/replay">Replay audit<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split bg-halo" id="hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero-split">
+        <div class="hero-copy span-6">
+          <p class="hero-notice"><b>0</b> lookahead leakage · benchmarked on Elexon BMRS data</p>
+          <h1 id="hero-h">UK wind forecast accuracy audit for energy suppliers</h1>
+          <p class="hero__lead">Windward replays the national wind forecast available before each day-ahead auction cutoff. Benchmark actual generation against published vintages with audited MAE, RMSE, and bias indicators.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/replay">Replay audit<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="/charts">Explore settlement charts</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>Temporal guard</dt><dd>Strict auction cutoff filter</dd></div>
+            <div><dt>Data source</dt><dd>Elexon BMRS published feeds</dd></div>
+            <div><dt>Metrics</dt><dd>MAE, RMSE, and bias analysis</dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual frame span-6 start-7" role="img" aria-label="Windward forecast replay console comparing historical national wind estimates against outturn generation">
+          <div class="stage stage--fade-br">
+            <div class="at-corner to-edge" style="--ax:36px;--ay:36px">
+              <div class="ui ui-panel ui-win" data-ui="window" data-open="Vintage" data-work="Cutoff Passed" data-done="Settled">
+                <div class="ui-win__bar">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-win__crumb">Windward <i>/</i> <b>Day-Ahead Benchmark</b></span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filter settlement dates</span><span class="ui-kbd">/</span></span>
+                </div>
+                <div class="ui-win__body">
+                  <nav class="ui-win__side" aria-hidden="true">
+                    <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Replays<em>365</em></span>
+                    <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Vintages<em>4</em></span>
+                    <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Errors<em>0</em></span>
+                    <span class="ui-win__label">Market Areas</span>
+                    <span class="ui-win__nav"><span class="ui-win__hash">#</span>National Grid</span>
+                    <span class="ui-win__nav"><span class="ui-win__hash">#</span>Scotland Offshore</span>
+                  </nav>
+                  <div class="ui-win__main">
+                    <div class="ui-win__cols">
+                      <span></span><span>Status</span><span>Forecast Vintage</span><span>Outturn MAE</span>
+                    </div>
+                    <div class="ui-win__row">
+                      <span class="ui-tag ui-tag--blue">D-1 11:00</span>
+                      <span class="ui-status is-work">Cutoff Passed</span>
+                      <span class="ui-text">14,210 MW forecast for SP-24</span>
+                      <span class="ui-user">MAE: 340 MW</span>
+                    </div>
+                    <div class="ui-win__row">
+                      <span class="ui-tag ui-tag--blue">D-1 07:00</span>
+                      <span class="ui-status is-done">Settled</span>
+                      <span class="ui-text">13,850 MW forecast for SP-18</span>
+                      <span class="ui-user">MAE: 420 MW</span>
+                    </div>
+                    <div class="ui-win__row">
+                      <span class="ui-tag ui-tag--blue">D-1 16:00</span>
+                      <span class="ui-status is-open">Vintage</span>
+                      <span class="ui-text">15,100 MW (Post-Cutoff Ignored)</span>
+                      <span class="ui-user">Excluded</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="replay" aria-labelledby="replay-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="replay-h">Strict temporal filtering at trading deadlines</h2>
+        <p class="lede">Forecast revisions published after the 12:00 auction cutoff are systematically discarded. Power traders can judge forecast risk based solely on information available when bids were placed.</p>
+      </div>
+      <div class="app ui">
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-checks" data-ui="checklist">
+            <div class="ui-checks__head"><div class="ui-title">Forecast replay pipeline</div><span class="ui-spacer"></span><div class="ui-meta">Leak-Free</div></div>
+            <ul class="ui-checks__list">
+              <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Vintage timestamping: Ingest Elexon WINDFOR publication records</span></li>
+              <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Deadline enforcement: Isolate forecast active at 12:00 UTC</span></li>
+              <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Settlement alignment: Match with official half-hourly B1610 outturn</span></li>
+              <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Error decomposition: Calculate systemic bias, MAE, and RMSE</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="app__pane">
+          <div class="ui ui-doc">
+            <div class="ui-doc__head"><span class="ui-doc__title">Lookahead leakage guard</span><span class="ui-doc__date">FastAPI Verification</span></div>
+            <div class="ui-doc__page">
+              <p class="ui-doc__text">In historical wind forecasting, using an updated afternoon forecast to evaluate a morning trading decision corrupts risk models with future information.</p>
+              <p class="ui-doc__text">Windward enforces strict temporal boundaries, ensuring retrospective audits reflect the exact information state of trading desks at auction close.</p>
+            </div>
+            <div class="ui-doc__note">
+              <strong>Audit guarantee</strong>
+              <span>Forecast publication timestamps must strictly precede the decision cutoff</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" aria-labelledby="statement-h">
+    <div class="wrap statement-box">
+      <div class="statement-row">
+        <h2 id="statement-h" class="mo-lt__type">Every forecast benchmarked by official settlement data</h2>
+      </div>
+      <div class="grid statement-pillars">
+        <div class="span-4">
+          <h3>Leak-free replay</h3>
+          <p>Audits select the latest vintage published prior to deadline, discarding later revisions cleanly.</p>
+        </div>
+        <div class="span-4">
+          <h3>Systemic bias</h3>
+          <p>Differentiates persistent over-forecasting from random weather model variance across seasons.</p>
+        </div>
+        <div class="span-4">
+          <h3>Outturn integrity</h3>
+          <p>Settlement generation figures derive directly from verified Elexon BMRS metering endpoints.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="features-h">Analytical tools for power trading desks</h2>
+        <p class="lede">Evaluate trading risks and forecast variance across individual settlement periods.</p>
+      </div>
+      <div class="grid cards-grid">
+        <div class="card card--open span-4">
+          <div class="panel">
+            <div class="stage stage--fade-br">
+              <div class="at-corner" style="--ax:20px;--ay:20px">
+                <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                  <div class="ui-title">Audit parameters</div>
+                  <div class="ui-tg is-on"><span>Enforce day-ahead cutoff (12:00)</span><i></i></div>
+                  <div class="ui-tg is-on"><span>Include intra-day revisions (Gate Closure)</span><i></i></div>
+                  <div class="ui-tg is-on"><span>Highlight peak imbalance periods</span><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="t-card">Cutoff selection</span>
+          <span class="t-body muted">Toggle evaluation cutoffs between day-ahead market closure and physical gate closure intervals.</span>
+        </div>
+
+        <div class="card card--open span-4">
+          <div class="panel">
+            <div class="stage stage--fade-br">
+              <div class="at-corner" style="--ax:20px;--ay:20px">
+                <div class="ui ui-panel ui-notifies" data-ui="notify">
+                  <div class="ui-notify is-alert">
+                    <span class="ui-notify__badge">Bias Alert</span>
+                    <span class="ui-notify__text">Persistent 4.5% over-forecast detected during low-pressure front</span>
+                  </div>
+                  <div class="ui-notify">
+                    <span class="ui-notify__badge">Settlement</span>
+                    <span class="ui-notify__text">48 half-hourly periods settled for yesterday</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="t-card">Imbalance warnings</span>
+          <span class="t-body muted">Automated alerts detect sudden ramp errors and persistent directional bias in weather models.</span>
+        </div>
+
+        <div class="card card--open span-4">
+          <div class="panel">
+            <div class="stage stage--fade-br">
+              <div class="at-corner" style="--ax:20px;--ay:20px">
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__bar"><span class="ui-search__ph">Filter settlement periods</span></div>
+                  <div class="ui-search__row">
+                    <span class="ui-search__t">Settlement Period 24</span>
+                    <span class="ui-search__m">11:30–12:00 · Outturn 14.2 GW</span>
+                  </div>
+                  <div class="ui-search__row">
+                    <span class="ui-search__t">Settlement Period 38</span>
+                    <span class="ui-search__m">18:30–19:00 · Outturn 11.8 GW</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="t-card">Period investigation</span>
+          <span class="t-body muted">Drill into specific half-hourly market intervals to examine generation errors during high price spreads.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="governance" aria-labelledby="governance-h">
+    <div class="wrap grid">
+      <div class="span-6 split-col">
+        <h2 id="governance-h">Architecture engineered for energy data precision</h2>
+        <p class="lede">Built with FastAPI, Python, Pandas, React 19, and Recharts to handle high-frequency time series with zero leakage.</p>
+        <ul class="wind-facts">
+          <li><strong>Elexon BMRS ingestion:</strong> Automated collectors fetch published forecast vintages and outturns.</li>
+          <li><strong>Strict cutoff enforcement:</strong> Python pipeline drops forecast records timestamped after auction close.</li>
+          <li><strong>Vectorized error computation:</strong> Pandas computes MAE, RMSE, and bias across millions of data points.</li>
+          <li><strong>Source provenance:</strong> Every data point cites its Elexon publication time and message ID.</li>
+        </ul>
+      </div>
+      <div class="span-6 frame frame--split">
+        <div class="stage stage--fade-br">
+          <div class="at-corner" style="--ax:24px;--ay:24px">
+            <div class="ui ui-panel ui-doc">
+              <div class="ui-doc__head"><span class="ui-doc__title">Temporal integrity test suite</span><span class="ui-doc__date">Verified</span></div>
+              <div class="ui-doc__page">
+                <p class="ui-doc__text">All 16 test suites confirm zero future data leakage across simulated retroactive day-ahead trading replay runs spanning 18 months of market history.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Frequently asked electricity market questions</h2>
+        <p class="lede">Technical details regarding trading cutoff filtering, outturn matching, and API endpoints.</p>
+      </div>
+      <div class="faq__list">
+        <div class="faq__item">
+          <h3>Why is the 12:00 day-ahead cutoff critical for audit fidelity?</h3>
+          <p>Great Britain power suppliers submit binding bids into day-ahead auctions around noon. Benchmarking performance against forecasts published after noon tests information suppliers did not possess when trading.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What data endpoints does Windward connect to?</h3>
+          <p>Windward ingests WINDFOR forecast reports and B1610 actual generation feeds from the official Elexon Balancing Mechanism Reporting Service (BMRS) API.</p>
+        </div>
+        <div class="faq__item">
+          <h3>How does Windward calculate forecast bias?</h3>
+          <p>Bias is computed as the mean difference between forecast generation and actual metered outturn. A positive bias indicates persistent over-forecasting that increases system imbalance penalty costs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap grid">
+    <div class="span-12 closing__cta">
+      <p class="t-label">Optimize power trading decisions</p>
+      <h2 id="close-h" class="close__word">Audit your wind forecast risk</h2>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/replay">Replay audit<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <a class="btn btn--secondary" href="/charts">Explore settlement charts</a>
+      </div>
+    </div>
+    <div class="span-12 closing__links">
+      <div class="grid">
+        <div class="span-4">
+          <p class="footer__brand">Windward</p>
+          <p class="footer__lede">UK wind forecast accuracy decision support benchmarking predictions against Elexon settlement outturns.</p>
+        </div>
+        <div class="span-4">
+          <p class="t-label">Navigation</p>
+          <ul class="footer__list">
+            <li><a href="/replay">Cutoff Replay</a></li>
+            <li><a href="/charts">Settlement Charts</a></li>
+            <li><a href="/docs">Data Methodology</a></li>
+          </ul>
+        </div>
+        <div class="span-4">
+          <p class="t-label">Contact</p>
+          <p class="footer__contact">Windward Analytics, Energy Quarter<br>analytics@windward.example</p>
+        </div>
+      </div>
+    </div>
+    <div class="span-12 footer__sub">
+      <p>© 2026 Windward Systems. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="/replay">Replay audit</a>
+  <a class="btn btn--secondary" href="/charts">Charts</a>
+</nav>
+
+<script src="/assets/motion/motion.js"></script>
+<script src="/assets/system.js"></script>
+</body>
+</html>

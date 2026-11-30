@@ -52,3 +52,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+.vercel
+.env*
+
+# taste-skill workspace
+.taste-skill/
