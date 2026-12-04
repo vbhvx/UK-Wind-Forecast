@@ -3,7 +3,7 @@
     "frontend": {
       "root": "frontend",
       "framework": "vite",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [{ "source": "/(.*)", "destination": "/app.html" }]
     },
     "backend": {
       "root": "backend",
